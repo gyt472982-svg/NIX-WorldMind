@@ -2,7 +2,21 @@ import math
 
 import pytest
 
-from worldmind.information import cross_entropy, entropy, kl_divergence
+from worldmind.information import (
+    cross_entropy,
+    entropy,
+    kl_divergence,
+    mutual_information,
+    surprisal,
+)
+
+
+def test_surprisal_of_half_probability_is_one_bit():
+    assert surprisal(0.5) == pytest.approx(1.0)
+
+
+def test_surprisal_of_impossible_event_is_infinite():
+    assert math.isinf(surprisal(0.0))
 
 
 def test_entropy_of_fair_binary_distribution_is_one_bit():
@@ -46,3 +60,21 @@ def test_kl_divergence_is_nonnegative():
 
 def test_zero_prediction_for_positive_target_has_infinite_kl():
     assert math.isinf(kl_divergence([1.0, 0.0], [0.0, 1.0]))
+
+
+def test_mutual_information_of_identical_fair_bits_is_one_bit():
+    assert mutual_information([[0.5, 0.0], [0.0, 0.5]]) == pytest.approx(1.0)
+
+
+def test_mutual_information_of_independent_fair_bits_is_zero():
+    assert mutual_information([[0.25, 0.25], [0.25, 0.25]]) == pytest.approx(0.0)
+
+
+def test_mutual_information_rejects_ragged_matrix():
+    with pytest.raises(ValueError):
+        mutual_information([[0.2, 0.3], [0.5]])
+
+
+def test_surprisal_rejects_probability_outside_unit_interval():
+    with pytest.raises(ValueError):
+        surprisal(1.2)
